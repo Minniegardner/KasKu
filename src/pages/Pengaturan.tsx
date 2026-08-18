@@ -112,7 +112,7 @@ export default function PengaturanPage() {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="Password Lama (wajib)"><Input type="password" value={oldPass} onChange={(e) => setOldPass(e.target.value)} autoComplete="current-password" /></Field>
           <Field label="Username Baru"><Input value={newUser} onChange={(e) => setNewUser(e.target.value)} autoComplete="username" /></Field>
-          <Field label="Password Baru" hint="Kosongkan bila tidak ingin mengganti."><Input type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} autoComplete="new-password" /></Field>
+          <Field label="Password Baru" hint="Min. 8 karakter & beda dari yang lama. Kosongkan bila tidak ingin mengganti."><Input type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} autoComplete="new-password" /></Field>
           <Field label="Konfirmasi Password Baru"><Input type="password" value={newPass2} onChange={(e) => setNewPass2(e.target.value)} autoComplete="new-password" /></Field>
         </div>
         <Button type="submit" variant="dark" className="mt-5">Perbarui Kredensial</Button>
@@ -174,7 +174,7 @@ export default function PengaturanPage() {
           <IAlert className="h-4 w-4" /> Zona Berbahaya
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-red-600/80">
-          Menghapus seluruh data: siswa, pembayaran, pengeluaran, dan mengembalikan akun ke bawaan (<b>bendahara / kas123</b>). Lakukan export dulu bila perlu.
+          Menghapus seluruh data: siswa, pembayaran, pengeluaran, dan mengembalikan akun ke setelan pabrik. Lakukan export dulu bila perlu.
         </p>
         <Button variant="danger" className="mt-4" onClick={() => setConfirmResetAll(true)}>
           Hapus Semua Data & Reset
@@ -200,7 +200,7 @@ export default function PengaturanPage() {
       <Confirm
         open={confirmResetAll}
         title="Hapus SEMUA data?"
-        message={<>Tindakan ini <b>tidak bisa dibatalkan</b>. Semua siswa, pembayaran, pengeluaran dihapus dan akun kembali ke <b>bendahara / kas123</b>. Pastikan sudah export backup bila perlu.</>}
+        message={<>Tindakan ini <b>tidak bisa dibatalkan</b>. Semua siswa, pembayaran, dan pengeluaran dihapus, lalu akun kembali ke setelan pabrik. Pastikan sudah export backup bila perlu.</>}
         confirmLabel="Hapus Semua"
         onConfirm={() => { resetSemua(); refresh(); push("info", "Semua data dihapus. Aplikasi kembali ke kondisi awal."); }}
         onClose={() => setConfirmResetAll(false)}

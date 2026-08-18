@@ -196,7 +196,7 @@ export default function LaporanPage() {
             {laporan.belum.length > 0 && (
               <section>
                 <h3 className="mb-2 border-l-4 border-red-600 pl-2 font-display text-sm font-bold text-slate-900">
-                  Belum Lunas ({laporan.belum.length} siswa)
+                  Masih Nunggak ({laporan.belum.length} siswa)
                 </h3>
                 <ul className="divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
                   {laporan.belum.map((b) => (

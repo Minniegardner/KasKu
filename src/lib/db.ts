@@ -42,7 +42,7 @@ export function seedDB(keepUsers?: DB["users"]): DB {
       {
         id: 1,
         username: "bendahara",
-        password: bcrypt.hashSync("kas123", 8),
+        password: bcrypt.hashSync("bendahara123", 8),
         created_at: new Date().toISOString(),
       },
     ];
@@ -68,6 +68,13 @@ function load(): DB {
         // migrasi: ganti placeholder lama dengan data kelas sesungguhnya
         if (parsed.settings.namaKelas === "Kelas VIII-A") parsed.settings.namaKelas = "XII TPC";
         if (parsed.settings.sekolah === "SMP Negeri 1 Nusantara") parsed.settings.sekolah = "SMKN 1 CIKARANG SELATAN";
+        // migrasi kredensial: bila password masih default LAMA (belum pernah diganti),
+        // naikkan ke default baru. Password yang sudah diubah pengguna tidak disentuh.
+        const u0 = parsed.users?.[0];
+        if (u0 && bcrypt.compareSync("kas123", u0.password)) {
+          u0.password = bcrypt.hashSync("bendahara123", 8);
+          try { localStorage.setItem(KEY, JSON.stringify(parsed)); } catch { /* abaikan */ }
+        }
         return { ...seedDB(), ...parsed };
       }
     }

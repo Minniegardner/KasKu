@@ -262,9 +262,15 @@ export default function Layout() {
         </main>
 
         <footer className="border-t border-slate-200 py-4">
-          <p className="mx-auto max-w-6xl px-4 text-center text-xs text-slate-400 sm:px-6">
-            KasKu • {db.settings.namaKelas} — {db.settings.sekolah} • Tahun Ajaran {db.settings.tahunAjaran}
-          </p>
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-1 px-4 text-center sm:flex-row sm:gap-3 sm:px-6">
+            <p className="text-xs text-slate-400">
+              KasKu • {db.settings.namaKelas} — {db.settings.sekolah} • TA {db.settings.tahunAjaran}
+            </p>
+            <span className="hidden h-3 w-px bg-slate-300 sm:block" />
+            <p className="text-xs font-semibold text-slate-500">
+              Dibuat sama Theo <span aria-hidden="true">😎</span>
+            </p>
+          </div>
         </footer>
       </div>
     </div>

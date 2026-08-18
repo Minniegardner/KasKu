@@ -30,6 +30,22 @@ function sectionTitle(doc: jsPDF, y: number, text: string): number {
   return y + 8;
 }
 
+/** Gambar kacamata hitam kecil (font bawaan jsPDF tidak bisa render emoji). */
+function drawShades(doc: jsPDF, x: number, y: number, color: [number, number, number]): number {
+  doc.setFillColor(...color);
+  doc.setDrawColor(...color);
+  doc.setLineWidth(0.9);
+  doc.roundedRect(x, y, 5, 3.6, 1.3, 1.3, "F");
+  doc.roundedRect(x + 6.6, y, 5, 3.6, 1.3, 1.3, "F");
+  doc.line(x + 5, y + 1.1, x + 6.6, y + 1.1);
+  doc.line(x, y + 0.9, x - 1.8, y + 0.1);
+  doc.line(x + 11.6, y + 0.9, x + 13.4, y + 0.1);
+  return 11.6; // lebar total ikon
+}
+
+const THEO: [number, number, number] = [148, 163, 184];
+const WATERMARK: [number, number, number] = [233, 238, 244];
+
 export function downloadLaporanPDF(l: Laporan): string {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
@@ -73,8 +89,8 @@ export function downloadLaporanPDF(l: Laporan): string {
     alternateRowStyles: { fillColor: LIGHT },
     body: [
       ["Saldo awal periode", rupiah(l.saldoAwal)],
-      ["Pemasukan kas (periode ini)", `+ ${rupiah(l.pemasukan)}`],
-      ["Pengeluaran (periode ini)", `- ${rupiah(l.pengeluaran)}`],
+      ["Pemasukan kas", `+ ${rupiah(l.pemasukan)}`],
+      ["Pengeluaran", `- ${rupiah(l.pengeluaran)}`],
       ["Saldo akhir periode", rupiah(l.saldoAkhir)],
     ],
     didParseCell: (data) => {
@@ -93,7 +109,7 @@ export function downloadLaporanPDF(l: Laporan): string {
   doc.setFontSize(8.5);
   doc.setFont("helvetica", "italic");
   doc.setTextColor(...GRAY);
-  doc.text(`Saldo kas global (sepanjang pencatatan): ${rupiah(l.saldoGlobal)}`, 40, y + 4);
+  doc.text(`Saldo kas keseluruhan sampai sekarang: ${rupiah(l.saldoGlobal)}`, 40, y + 4);
   y += 22;
 
   /* ------------------------ pembayaran per siswa ---------------------------- */
@@ -136,12 +152,12 @@ export function downloadLaporanPDF(l: Laporan): string {
       doc.addPage();
       y = 60;
     }
-    y = sectionTitle(doc, y, `Siswa yang Belum Lunas (${l.belum.length} siswa)`);
+    y = sectionTitle(doc, y, `Masih Nunggak (${l.belum.length} siswa)`);
     autoTable(doc, {
       startY: y,
       margin: { left: 40, right: 40 },
       theme: "grid",
-      head: [["No", "Nama Siswa", "Minggu Belum Lunas", "Total Kekurangan"]],
+      head: [["No", "Nama Siswa", "Minggu Nunggak", "Kekurangan"]],
       styles: { font: "helvetica", fontSize: 9, cellPadding: 5, textColor: INK },
       headStyles: { fillColor: RED, textColor: [255, 255, 255], fontStyle: "bold" },
       alternateRowStyles: { fillColor: [254, 242, 242] },
@@ -161,7 +177,7 @@ export function downloadLaporanPDF(l: Laporan): string {
     doc.setFont("helvetica", "italic");
     doc.setFontSize(9);
     doc.setTextColor(...GRAY);
-    doc.text("Tidak ada pengeluaran pada periode ini.", 40, y + 8);
+    doc.text("Tidak ada pengeluaran di periode ini.", 40, y + 8);
     y += 20;
   } else {
     autoTable(doc, {
@@ -185,7 +201,7 @@ export function downloadLaporanPDF(l: Laporan): string {
     doc.setFontSize(8.5);
     doc.setTextColor(...GRAY);
     doc.text(
-      `Pengeluaran umum (tanpa minggu, tetap mengurangi saldo global): ${l.pengeluaranUmumList
+      `Catatan — pengeluaran di luar minggu (tetap memotong saldo kas): ${l.pengeluaranUmumList
         .map((p) => `${p.keterangan} (${rupiahAngka(p.jumlah)})`)
         .join("; ")}`,
       40,
@@ -222,10 +238,33 @@ export function downloadLaporanPDF(l: Laporan): string {
   doc.text("( ______________________ )", 70, y);
   doc.text("( ______________________ )", rightX, y);
 
-  /* --------------------------------- footer --------------------------------- */
+  /* --------------------- watermark & footer di setiap halaman -------------------- */
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
+
+    // watermark diagonal samar di tengah halaman
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(27);
+    doc.setTextColor(...WATERMARK);
+    doc.text("Dibuat sama Theo", W / 2 + 26, H / 2 - 14, { align: "center", angle: 28 });
+
+    // garis tipis pemisah footer
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.6);
+    doc.line(40, H - 46, W - 40, H - 46);
+
+    // tag tengah: ikon kacamata + "Dibuat sama Theo"
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(8);
+    doc.setTextColor(...THEO);
+    const label = "Dibuat sama Theo";
+    const labelW = doc.getTextWidth(label);
+    const sx = (W - (11.6 + 4 + labelW)) / 2 + 1.8;
+    drawShades(doc, sx, H - 37.2, THEO);
+    doc.text(label, sx + 15.6, H - 34);
+
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...GRAY);
     doc.text(`KasKu — ${l.namaKelas} • ${l.periodeLabel}`, 40, H - 24);

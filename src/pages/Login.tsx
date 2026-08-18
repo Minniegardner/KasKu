@@ -136,7 +136,7 @@ export default function Login() {
 
           <form onSubmit={submit} className="mt-7 space-y-4">
             <Field label="Username">
-              <Input value={u} onChange={(e) => setU(e.target.value)} placeholder="bendahara" autoComplete="username" autoFocus />
+              <Input value={u} onChange={(e) => setU(e.target.value)} placeholder="Masukkan username" autoComplete="username" autoFocus />
             </Field>
             <Field label="Password">
               <div className="relative">
@@ -177,14 +177,11 @@ export default function Login() {
             </Button>
           </form>
 
-          <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-dashed border-blue-300 bg-blue-50/60 px-4 py-3">
-            <p className="text-xs leading-relaxed text-blue-800">
-              <span className="font-bold">Akun demo:</span> bendahara / kas123
-            </p>
-            <Button type="button" variant="outline" size="sm" onClick={() => { setU("bendahara"); setP("kas123"); setErr(""); }}>
-              Isi otomatis
-            </Button>
-          </div>
+          <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
+            Akses khusus bendahara kelas • 5x gagal login = terkunci 30 detik
+            <br />
+            <span className="font-semibold text-slate-500">Dibuat sama Theo 😎</span>
+          </p>
         </div>
       </div>
     </div>
