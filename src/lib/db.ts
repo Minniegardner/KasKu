@@ -27,8 +27,8 @@ export function buildMinggu(tanggalMulai: string | null): Minggu[] {
 
 function defaultSettings(): Settings {
   return {
-    namaKelas: "Kelas VIII-A",
-    sekolah: "SMP Negeri 1 Nusantara",
+    namaKelas: "XII TPC",
+    sekolah: "SMKN 1 CIKARANG SELATAN",
     tahunAjaran: "2025/2026",
     kasMingguan: 5000,
     tanggalMulai: todayISO(),
@@ -65,6 +65,9 @@ function load(): DB {
     if (raw) {
       const parsed = JSON.parse(raw) as DB;
       if (parsed && Array.isArray(parsed.minggu) && Array.isArray(parsed.siswa) && parsed.settings) {
+        // migrasi: ganti placeholder lama dengan data kelas sesungguhnya
+        if (parsed.settings.namaKelas === "Kelas VIII-A") parsed.settings.namaKelas = "XII TPC";
+        if (parsed.settings.sekolah === "SMP Negeri 1 Nusantara") parsed.settings.sekolah = "SMKN 1 CIKARANG SELATAN";
         return { ...seedDB(), ...parsed };
       }
     }

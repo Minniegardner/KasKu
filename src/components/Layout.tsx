@@ -1,10 +1,11 @@
 /** Kerangka aplikasi: sidebar (desktop) + drawer (mobile) + topbar + outlet. */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
-import { useDB } from "../lib/db";
+import { setMingguBerjalan, useDB } from "../lib/db";
 import { totalKas } from "../lib/payments";
 import { rupiah } from "../lib/format";
+import { useToast } from "./ui";
 import {
   ICoins, IDashboard, ILogout, IMenu, IReceipt, IReport, ISettings, IUsers, IWallet, IX,
 } from "./icons";
@@ -26,6 +27,95 @@ const TITLES: Record<string, { title: string; sub: string }> = {
   "/laporan": { title: "Laporan PDF", sub: "Buat laporan resmi per minggu atau rentang" },
   "/pengaturan": { title: "Pengaturan", sub: "Akun, data kelas, backup & restore" },
 };
+
+function ChevronDown({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+/** Chip "Minggu N" di topbar — klik untuk memindahkan minggu berjalan. */
+function WeekSwitcher() {
+  const db = useDB();
+  const { push } = useToast();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const berjalan = db.minggu.find((m) => m.status === "berjalan");
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const pick = (nomor: number) => {
+    setMingguBerjalan(nomor);
+    setOpen(false);
+    push("success", `Minggu ${nomor} diset sebagai minggu berjalan.`);
+  };
+
+  return (
+    <div className="relative hidden sm:block" ref={ref}>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        title="Atur minggu berjalan"
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ring-1 ring-inset transition active:scale-95 ${
+          open
+            ? "bg-blue-600 text-white shadow-md shadow-blue-600/30 ring-blue-600"
+            : "bg-blue-600/10 text-blue-700 ring-blue-600/20 hover:bg-blue-600/20"
+        }`}
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse-dot" />
+        Minggu {berjalan?.nomor ?? "—"}
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full z-40 mt-2 w-[304px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10 animate-pop">
+          <div className="border-b border-slate-100 bg-slate-50/70 px-4 py-3">
+            <p className="font-display text-sm font-bold text-slate-900">Atur Minggu Berjalan</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
+              Minggu sebelumnya otomatis berstatus <b className="text-slate-700">Selesai</b> — tunggakannya tetap tercatat &amp; bisa diedit kapan saja.
+            </p>
+          </div>
+          <div className="grid max-h-60 grid-cols-8 gap-1 overflow-y-auto strip-scroll p-3">
+            {db.minggu.map((m) => (
+              <button
+                key={m.id}
+                onClick={() => pick(m.nomor)}
+                title={`Minggu ${m.nomor} — ${m.status.replace(/_/g, " ")}`}
+                className={`tabular grid h-8 place-items-center rounded-lg text-[11px] font-bold transition hover:scale-110 active:scale-95 ${
+                  m.status === "berjalan"
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/30 ring-2 ring-blue-300"
+                    : m.status === "selesai"
+                      ? "bg-slate-800 text-slate-200 hover:bg-slate-700"
+                      : "bg-white text-slate-400 ring-1 ring-inset ring-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:ring-blue-300"
+                }`}
+              >
+                {m.nomor}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-3 border-t border-slate-100 px-4 py-2.5 text-[10px] font-semibold text-slate-500">
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded bg-blue-600" /> Berjalan</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded bg-slate-800" /> Selesai</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded bg-white ring-1 ring-inset ring-slate-300" /> Belum mulai</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Brand() {
   return (
@@ -111,7 +201,6 @@ export default function Layout() {
   const location = useLocation();
   const db = useDB();
   const meta = TITLES[location.pathname] ?? { title: "KasKu", sub: "" };
-  const berjalan = db.minggu.find((m) => m.status === "berjalan");
   const { saldo } = totalKas(db);
 
   useEffect(() => {
@@ -159,12 +248,7 @@ export default function Layout() {
               <p className="hidden truncate text-xs text-slate-500 sm:block">{meta.sub}</p>
             </div>
             <div className="flex items-center gap-2">
-              {berjalan && (
-                <span className="hidden items-center gap-1.5 rounded-full bg-blue-600/10 px-3 py-1.5 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-600/20 sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600 animate-pulse-dot" />
-                  Minggu {berjalan.nomor}
-                </span>
-              )}
+              <WeekSwitcher />
               <span className="tabular inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm">
                 <IWallet className="h-3.5 w-3.5 text-blue-600" />
                 {rupiah(saldo)}
