@@ -218,6 +218,34 @@ export function EmptyState({ icon, title, desc, children }: { icon: ReactNode; t
   );
 }
 
+/* ------------------------------ Badge "made by" ----------------------------- */
+
+function Sunglasses({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <circle cx="6" cy="15" r="4" />
+      <circle cx="18" cy="15" r="4" />
+      <path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
+      <path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2" />
+      <path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2" />
+    </svg>
+  );
+}
+
+/** Tag kredit "Dibuat sama Theo 😎" — dipakai di footer aplikasi & halaman login. */
+export function MadeByTheo({ className = "" }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-2 rounded-full bg-slate-900 py-1.5 pl-3 pr-4 text-xs font-bold text-white shadow-md shadow-slate-900/20 ring-1 ring-inset ring-white/10 transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-lg active:translate-y-0 ${className}`}
+      title="KasKu dibuat oleh Theo"
+    >
+      <Sunglasses className="h-4 w-4 text-blue-400" />
+      Dibuat sama Theo
+      <span aria-hidden="true">😎</span>
+    </span>
+  );
+}
+
 /* --------------------------------- Lainnya --------------------------------- */
 
 export function Progress({ value, max, tone = "blue" }: { value: number; max: number; tone?: "blue" | "green" | "red" }) {

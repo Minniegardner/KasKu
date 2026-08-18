@@ -1,7 +1,7 @@
 /**
  * Generator PDF laporan kas (jsPDF + autotable).
  * Format formal: kop laporan, ringkasan keuangan, tabel pembayaran per siswa,
- * daftar tunggakan, daftar pengeluaran, dan blok tanda tangan.
+ * daftar tunggakan, daftar pengeluaran + watermark "Dibuat sama Theo".
  */
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -43,8 +43,8 @@ function drawShades(doc: jsPDF, x: number, y: number, color: [number, number, nu
   return 11.6; // lebar total ikon
 }
 
-const THEO: [number, number, number] = [148, 163, 184];
-const WATERMARK: [number, number, number] = [233, 238, 244];
+const THEO: [number, number, number] = [71, 85, 105]; // slate-700 — tag footer tegas
+const WATERMARK: [number, number, number] = [185, 197, 213]; // biru-abu yang jelas terbaca
 
 export function downloadLaporanPDF(l: Laporan): string {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
@@ -211,43 +211,16 @@ export function downloadLaporanPDF(l: Laporan): string {
     y += 26;
   }
 
-  /* ------------------------------ tanda tangan ------------------------------ */
-  if (y > H - 170) {
-    doc.addPage();
-    y = 70;
-  }
-  y += 26;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(...INK);
-  const rightX = W - 200;
-  doc.text(`Dicetak: ${l.dicetak}`, rightX, y, { align: "left" });
-  y += 24;
-  doc.text("Mengetahui,", 70, y);
-  doc.text("Bendahara Kelas,", rightX, y);
-  y += 14;
-  doc.text("Wali Kelas", 70, y);
-  y += 52;
-  doc.setDrawColor(...INK);
-  doc.setLineWidth(0.8);
-  doc.line(60, y, 190, y);
-  doc.line(rightX - 10, y, rightX + 120, y);
-  y += 14;
-  doc.setFontSize(9);
-  doc.setTextColor(...GRAY);
-  doc.text("( ______________________ )", 70, y);
-  doc.text("( ______________________ )", rightX, y);
-
   /* --------------------- watermark & footer di setiap halaman -------------------- */
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
 
-    // watermark diagonal samar di tengah halaman
+    // watermark diagonal besar di tengah halaman — terlihat jelas tapi tidak menutupi isi
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(27);
+    doc.setFontSize(34);
     doc.setTextColor(...WATERMARK);
-    doc.text("Dibuat sama Theo", W / 2 + 26, H / 2 - 14, { align: "center", angle: 28 });
+    doc.text("Dibuat sama Theo", W / 2, H / 2, { align: "center", angle: 28, baseline: "middle" });
 
     // garis tipis pemisah footer
     doc.setDrawColor(226, 232, 240);

@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { login, useAuth } from "../lib/auth";
-import { Button, Field, Input, useToast } from "../components/ui";
+import { Button, Field, Input, MadeByTheo, useToast } from "../components/ui";
 import { IBook, ICheck, ICoins, IEye, IReport, IWallet } from "../components/icons";
 
 const BARIS_DEMO = [
@@ -177,11 +177,12 @@ export default function Login() {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
-            Akses khusus bendahara kelas • 5x gagal login = terkunci 30 detik
-            <br />
-            <span className="font-semibold text-slate-500">Dibuat sama Theo 😎</span>
-          </p>
+          <div className="mt-7 flex flex-col items-center gap-2.5">
+            <MadeByTheo />
+            <p className="text-center text-[11px] text-slate-400">
+              Akses khusus bendahara kelas • 5x gagal login = terkunci 30 detik
+            </p>
+          </div>
         </div>
       </div>
     </div>

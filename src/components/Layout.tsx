@@ -5,7 +5,7 @@ import { useAuth } from "../lib/auth";
 import { setMingguBerjalan, useDB } from "../lib/db";
 import { totalKas } from "../lib/payments";
 import { rupiah } from "../lib/format";
-import { useToast } from "./ui";
+import { MadeByTheo, useToast } from "./ui";
 import {
   ICoins, IDashboard, ILogout, IMenu, IReceipt, IReport, ISettings, IUsers, IWallet, IX,
 } from "./icons";
@@ -261,14 +261,11 @@ export default function Layout() {
           <Outlet />
         </main>
 
-        <footer className="border-t border-slate-200 py-4">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-1 px-4 text-center sm:flex-row sm:gap-3 sm:px-6">
-            <p className="text-xs text-slate-400">
-              KasKu • {db.settings.namaKelas} — {db.settings.sekolah} • TA {db.settings.tahunAjaran}
-            </p>
-            <span className="hidden h-3 w-px bg-slate-300 sm:block" />
-            <p className="text-xs font-semibold text-slate-500">
-              Dibuat sama Theo <span aria-hidden="true">😎</span>
+        <footer className="border-t border-slate-200 py-5">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-2.5 px-4 sm:px-6">
+            <MadeByTheo />
+            <p className="text-center text-[11px] text-slate-400">
+              KasKu • {db.settings.namaKelas} — {db.settings.sekolah} • Tahun Ajaran {db.settings.tahunAjaran}
             </p>
           </div>
         </footer>
