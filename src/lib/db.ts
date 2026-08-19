@@ -189,7 +189,7 @@ export function reinitMinggu(): void {
 
 /* ---------------------------- aksi: pengeluaran --------------------------- */
 
-export function addPengeluaran(input: { keterangan: string; jumlah: number; minggu_id: number | null }): Pengeluaran {
+export function addPengeluaran(input: { keterangan: string; jumlah: number; minggu_id: number | null; tanggal?: string }): Pengeluaran {
   let created!: Pengeluaran;
   mutate((d) => {
     created = {
@@ -197,6 +197,7 @@ export function addPengeluaran(input: { keterangan: string; jumlah: number; ming
       minggu_id: input.minggu_id,
       keterangan: input.keterangan.trim(),
       jumlah: Math.max(0, Math.round(input.jumlah)),
+      tanggal: input.tanggal ?? todayISO(),
       created_at: new Date().toISOString(),
     };
     d.pengeluaran.push(created);
@@ -348,12 +349,14 @@ export function loadDemoData(): void {
       ["Air minum galon kelas", 20000, mingguBerjalanId - 1],
       ["Iuran kebersihan (umum)", 10000, null],
     ];
+    const tglMulai = d.settings.tanggalMulai ?? todayISO();
     peng.forEach(([keterangan, jumlah, mingguNomor]) => {
       d.pengeluaran.push({
         id: nextId(d, "pengeluaran"),
         minggu_id: mingguNomor,
         keterangan,
         jumlah,
+        tanggal: mingguNomor === null ? todayISO() : addDaysISO(tglMulai, (mingguNomor - 1) * 7 + 2),
         created_at: now,
       });
     });

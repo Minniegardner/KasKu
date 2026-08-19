@@ -4,8 +4,9 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { setMingguBerjalan, useDB } from "../lib/db";
 import { totalKas } from "../lib/payments";
-import { rupiah } from "../lib/format";
+import { formatLongDate, rupiah } from "../lib/format";
 import { MadeByTheo, useToast } from "./ui";
+import { ICalendar } from "./icons";
 import {
   ICoins, IDashboard, ILogout, IMenu, IReceipt, IReport, ISettings, IUsers, IWallet, IX,
 } from "./icons";
@@ -248,6 +249,9 @@ export default function Layout() {
               <p className="hidden truncate text-xs text-slate-500 sm:block">{meta.sub}</p>
             </div>
             <div className="flex items-center gap-2">
+              <span className="hidden items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-semibold text-slate-400 md:flex" title="Tanggal hari ini">
+                <ICalendar className="h-3.5 w-3.5" /> {formatLongDate(new Date())}
+              </span>
               <WeekSwitcher />
               <span className="tabular inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm">
                 <IWallet className="h-3.5 w-3.5 text-blue-600" />

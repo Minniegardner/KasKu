@@ -168,18 +168,35 @@ export function downloadLaporanPDF(l: Laporan): string {
   }
 
   /* ------------------------------ pengeluaran ------------------------------- */
+  // Semua pengeluaran ditampilkan: periode + umum + di luar periode, lengkap dengan subtotal.
   if (y > H - 160) {
     doc.addPage();
     y = 60;
   }
-  y = sectionTitle(doc, y, "Pengeluaran Periode");
-  if (l.pengeluaranList.length === 0) {
+  const semuaPengeluaran = l.pengeluaranList.length + l.pengeluaranUmumList.length + l.pengeluaranLuarList.length;
+  y = sectionTitle(doc, y, `Pengeluaran (${semuaPengeluaran} transaksi)`);
+  if (semuaPengeluaran === 0) {
     doc.setFont("helvetica", "italic");
     doc.setFontSize(9);
     doc.setTextColor(...GRAY);
-    doc.text("Tidak ada pengeluaran di periode ini.", 40, y + 8);
+    doc.text("Belum ada pengeluaran yang tercatat.", 40, y + 8);
     y += 20;
   } else {
+    const body: (string | number)[][] = [];
+    let no = 0;
+    const pushGrup = (judul: string, items: typeof l.pengeluaranList, subtotal: number) => {
+      if (items.length === 0) return;
+      body.push([{ content: `${judul} — ${items.length} transaksi`, colSpan: 5 } as unknown as string]);
+      items.forEach((p) => {
+        no += 1;
+        body.push([String(no), p.tanggal, p.mingguLabel, p.keterangan, rupiahAngka(p.jumlah)]);
+      });
+      body.push([{ content: `Subtotal ${judul.split(" (")[0]}`, colSpan: 4 } as unknown as string, rupiahAngka(subtotal)]);
+    };
+    pushGrup("Pengeluaran Periode Ini", l.pengeluaranList, l.pengeluaranList.reduce((a, p) => a + p.jumlah, 0));
+    pushGrup("Pengeluaran Umum (tanpa minggu)", l.pengeluaranUmumList, l.pengeluaranUmumTotal);
+    pushGrup("Pengeluaran di Luar Periode", l.pengeluaranLuarList, l.pengeluaranLuarTotal);
+
     autoTable(doc, {
       startY: y,
       margin: { left: 40, right: 40 },
@@ -189,26 +206,32 @@ export function downloadLaporanPDF(l: Laporan): string {
       headStyles: { fillColor: INK, textColor: [255, 255, 255], fontStyle: "bold" },
       alternateRowStyles: { fillColor: LIGHT },
       columnStyles: { 0: { cellWidth: 28, halign: "center" }, 4: { halign: "right" } },
-      body: l.pengeluaranList.map((p, i) => [String(i + 1), p.tanggal, p.mingguLabel, p.keterangan, rupiahAngka(p.jumlah)]),
-      foot: [["", "", "", "Total Pengeluaran", rupiahAngka(l.pengeluaran)]],
+      body,
+      foot: [["", "", "", "Total Seluruh Pengeluaran", rupiahAngka(l.pengeluaranGrandTotal)]],
       footStyles: { fillColor: [254, 226, 226], textColor: RED, fontStyle: "bold", halign: "right" },
+      didParseCell: (data) => {
+        // baris judul grup & subtotal diberi style khusus
+        const rawCell = data.cell.raw as unknown;
+        if (rawCell && typeof rawCell === "object" && "colSpan" in rawCell) {
+          const isSubtotal = String((rawCell as { content?: unknown }).content ?? "").startsWith("Subtotal");
+          data.cell.styles.fillColor = isSubtotal ? [254, 243, 199] : [226, 232, 240];
+          data.cell.styles.textColor = isSubtotal ? [146, 64, 14] : [51, 65, 85];
+          data.cell.styles.fontStyle = "bold";
+          data.cell.styles.fontSize = 8.5;
+        }
+      },
     });
-    y = lastY(doc) + 10;
-  }
-
-  if (l.pengeluaranUmumList.length > 0) {
+    y = lastY(doc) + 8;
     doc.setFont("helvetica", "italic");
     doc.setFontSize(8.5);
     doc.setTextColor(...GRAY);
     doc.text(
-      `Catatan — pengeluaran di luar minggu (tetap memotong saldo kas): ${l.pengeluaranUmumList
-        .map((p) => `${p.keterangan} (${rupiahAngka(p.jumlah)})`)
-        .join("; ")}`,
+      `Catatan: pengeluaran periode ini yang masuk hitungan saldo = ${rupiah(l.pengeluaran)} (termasuk pengeluaran umum yang tanggalnya berada di dalam periode).`,
       40,
       y + 4,
       { maxWidth: W - 80 }
     );
-    y += 26;
+    y += 24;
   }
 
   /* --------------------- watermark & footer di setiap halaman -------------------- */

@@ -36,6 +36,7 @@ export interface Pengeluaran {
   minggu_id: number | null; // null = pengeluaran umum (tanpa minggu)
   keterangan: string;
   jumlah: number;
+  tanggal?: string; // YYYY-MM-DD — tanggal transaksi sebenarnya (fallback: created_at)
   created_at: string;
 }
 

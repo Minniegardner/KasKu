@@ -210,31 +210,40 @@ export default function LaporanPage() {
               </section>
             )}
 
-            {/* Pengeluaran */}
+            {/* Pengeluaran — semua kelompok tampil, sama persis dengan PDF */}
             <section>
-              <h3 className="mb-2 border-l-4 border-slate-700 pl-2 font-display text-sm font-bold text-slate-900">Pengeluaran Periode</h3>
-              {laporan.pengeluaranList.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-xs text-slate-400">Tidak ada pengeluaran pada periode ini.</p>
-              ) : (
-                <ul className="divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
-                  {laporan.pengeluaranList.map((p) => (
-                    <li key={p.id} className="flex items-center justify-between gap-2 bg-white px-3 py-2 text-xs">
-                      <span className="min-w-0 flex-1 truncate font-medium text-slate-700">{p.keterangan}</span>
-                      <span className="shrink-0 rounded bg-slate-100 px-1.5 py-px font-bold text-slate-500">{p.mingguLabel}</span>
-                      <span className="tabular shrink-0 font-bold text-red-600">−{rupiah(p.jumlah)}</span>
-                    </li>
-                  ))}
-                  <li className="flex items-center justify-between bg-red-50 px-3 py-2 text-xs font-bold">
-                    <span className="text-red-700">Total Pengeluaran</span>
-                    <span className="tabular text-red-700">{rupiah(laporan.pengeluaran)}</span>
-                  </li>
-                </ul>
+              <h3 className="mb-2 border-l-4 border-slate-700 pl-2 font-display text-sm font-bold text-slate-900">
+                Pengeluaran <span className="font-sans text-[10px] font-semibold text-slate-400">({[...laporan.pengeluaranList, ...laporan.pengeluaranUmumList, ...laporan.pengeluaranLuarList].length} transaksi)</span>
+              </h3>
+              {[
+                { judul: "Periode Ini", items: laporan.pengeluaranList, subtotal: laporan.pengeluaranList.reduce((a, p) => a + p.jumlah, 0), tone: "bg-slate-700 text-white" },
+                { judul: "Umum (tanpa minggu)", items: laporan.pengeluaranUmumList, subtotal: laporan.pengeluaranUmumTotal, tone: "bg-amber-100 text-amber-800" },
+                { judul: "Di Luar Periode", items: laporan.pengeluaranLuarList, subtotal: laporan.pengeluaranLuarTotal, tone: "bg-slate-200 text-slate-600" },
+              ].filter((g) => g.items.length > 0).map((g) => (
+                <div key={g.judul} className="mb-2 overflow-hidden rounded-lg ring-1 ring-slate-200">
+                  <div className={`flex items-center justify-between px-3 py-1.5 text-[11px] font-bold ${g.tone}`}>
+                    <span>{g.judul} — {g.items.length} transaksi</span>
+                    <span className="tabular">{rupiah(g.subtotal)}</span>
+                  </div>
+                  <ul className="divide-y divide-slate-100">
+                    {g.items.map((p) => (
+                      <li key={p.id} className="flex items-center justify-between gap-2 bg-white px-3 py-2 text-xs">
+                        <span className="min-w-0 flex-1 truncate font-medium text-slate-700">{p.keterangan}</span>
+                        <span className="shrink-0 text-[10px] text-slate-400">{p.tanggal}</span>
+                        <span className="shrink-0 rounded bg-slate-100 px-1.5 py-px font-bold text-slate-500">{p.mingguLabel}</span>
+                        <span className="tabular shrink-0 font-bold text-red-600">−{rupiah(p.jumlah)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              {[...laporan.pengeluaranList, ...laporan.pengeluaranUmumList, ...laporan.pengeluaranLuarList].length === 0 && (
+                <p className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-xs text-slate-400">Belum ada pengeluaran yang tercatat.</p>
               )}
-              {laporan.pengeluaranUmumList.length > 0 && (
-                <p className="mt-2 text-[11px] italic text-slate-400">
-                  + {laporan.pengeluaranUmumList.length} pengeluaran umum (tanpa minggu) tetap mengurangi saldo global.
-                </p>
-              )}
+              <div className="flex items-center justify-between rounded-lg bg-red-50 px-3 py-2 text-xs font-bold ring-1 ring-inset ring-red-100">
+                <span className="text-red-700">Total Seluruh Pengeluaran</span>
+                <span className="tabular text-red-700">{rupiah(laporan.pengeluaranGrandTotal)}</span>
+              </div>
             </section>
 
             <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-inset ring-slate-200">

@@ -48,6 +48,13 @@ html, body, #root { height: 100%; }
 
 body {
   background-color: var(--color-canvas);
+  /* latar ambient berlapis: cahaya biru halus + grid titik samar */
+  background-image:
+    radial-gradient(ellipse 60% 42% at 85% -6%, rgba(37, 99, 235, 0.07), transparent 62%),
+    radial-gradient(ellipse 48% 36% at 4% 104%, rgba(37, 99, 235, 0.05), transparent 60%),
+    radial-gradient(rgba(100, 116, 139, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+  background-attachment: fixed;
   color: #1e293b;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
